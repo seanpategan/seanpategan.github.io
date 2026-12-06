@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StressHelp</title>
+<style>
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: #121212;
+  color: #e0e0e0;
+  line-height: 1.6;
+  padding: 20px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+h2 {
+  font-size: 1.1em;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 0.95em;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+p, li {
+  font-size: 0.9em;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #333;
+  margin: 24px 0;
+}
+
+a {
+  color: #7cacf0;
+  text-decoration: underline;
+}
+
+.guardrails {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 0;
+}
+
+.card {
+  border: 1px solid #333;
+  background: #1e1e1e;
+  padding: 14px 16px;
+}
+
+.card h3 {
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.card p {
+  color: #b0b0b0;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+
+.module {
+  border: 1px solid #333;
+  background: #1e1e1e;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.module h2 {
+  border-bottom: 1px solid #333;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+
+#grounding-prompt {
+  font-size: 0.9em;
+  margin-bottom: 8px;
+  color: #ccc;
+}
+
+#grounding-counter {
+  font-size: 0.8em;
+  color: #888;
+  margin-bottom: 8px;
+}
+
+#grounding-input {
+  width: 100%;
+  background: #121212;
+  border: 1px solid #444;
+  color: #e0e0e0;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 0.9em;
+  margin-bottom: 8px;
+  outline: none;
+}
+
+#grounding-input:focus {
+  border-color: #7cacf0;
+}
+
+#grounding-log {
+  font-size: 0.8em;
+  color: #777;
+  line-height: 1.6;
+  max-height: 160px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
+#grounding-log div {
+  border-bottom: 1px solid #222;
+  padding: 2px 0;
+}
+
+.btn {
+  background: #333;
+  color: #e0e0e0;
+  border: 1px solid #555;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 0.82em;
+  cursor: pointer;
+  margin-right: 6px;
+}
+
+.btn:hover {
+  background: #444;
+}
+
+.btn:active {
+  background: #555;
+}
+
+.btn-danger {
+  border-color: #a33;
+  color: #f55;
+}
+
+.btn-danger:hover {
+  background: #3a1a1a;
+}
+
+#dump-area {
+  width: 100%;
+  height: 140px;
+  background: #121212;
+  border: 1px solid #444;
+  color: #e0e0e0;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 0.88em;
+  resize: vertical;
+  outline: none;
+  line-height: 1.5;
+}
+
+#dump-area:focus {
+  border-color: #7cacf0;
+}
+
+#purge-msg {
+  font-size: 0.82em;
+  color: #888;
+  margin-top: 8px;
+  min-height: 1.2em;
+}
+
+.pacer-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+#breath-circle-wrap {
+  width: 160px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#breath-circle {
+  width: 40px;
+  height: 40px;
+  border: 2px solid #e0e0e0;
+  border-radius: 50%;
+  transition: width 0.3s ease, height 0.3s ease;
+}
+
+#breath-label {
+  font-size: 0.9em;
+  color: #ccc;
+  text-align: center;
+  min-height: 1.4em;
+}
+
+#breath-round {
+  font-size: 0.8em;
+  color: #888;
+  text-align: center;
+}
+
+.pacer-btns {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .guardrails {
+    grid-template-columns: 1fr;
+  }
+  body {
+    padding: 14px;
+  }
+}
+</style>
+</head>
+<body>
+
+<h2>Before you do anything</h2>
+<div class="guardrails">
+  <div class="card">
+    <h3>Wait a day</h3>
+    <p>Don't make big decisions while you're this wound up. Give it 24 hours. It will look different tomorrow.</p>
+  </div>
+  <div class="card">
+    <h3>Name the one thing</h3>
+    <p>What actually set this off? Pin it down. One bad thing doesn't mean everything else is going wrong too.</p>
+  </div>
+  <div class="card">
+    <h3>Slow down</h3>
+    <p>It feels urgent, but it almost never is. You have time to think before you act.</p>
+  </div>
+  <div class="card">
+    <h3>Do one small thing</h3>
+    <p>If you're frozen, pick something tiny. Drink some water, stand up, put one dish away. Just get moving.</p>
+  </div>
+</div>
+
+<hr>
+
+<div class="module">
+  <h2>5-4-3-2-1</h2>
+  <div id="grounding-prompt"></div>
+  <div id="grounding-counter"></div>
+  <input type="text" id="grounding-input" autocomplete="off" spellcheck="false">
+  <div>
+    <button class="btn" id="grounding-next" onclick="groundingNext()">Next</button>
+    <button class="btn" id="grounding-reset" onclick="groundingReset()" style="display:none;">Reset</button>
+  </div>
+  <div id="grounding-log"></div>
+</div>
+
+<div class="module">
+  <h2>Get it out of your head</h2>
+  <p style="font-size:0.82em; color:#888; margin-bottom:8px;">Write whatever's bugging you. It isn't saved. Clear it when you're done.</p>
+  <textarea id="dump-area" placeholder="Start typing..."></textarea>
+  <div style="margin-top:8px;">
+    <button class="btn btn-danger" onclick="purge()">Clear it</button>
+  </div>
+  <div id="purge-msg"></div>
+</div>
+
+<div class="module">
+  <h2>Breathe</h2>
+  <p style="font-size:0.82em; color:#888; margin-bottom:12px;">Three rounds of a deep breath in, a quick extra sip of air, then a long slow breath out.</p>
+  <div class="pacer-container">
+    <div id="breath-round"></div>
+    <div id="breath-circle-wrap">
+      <div id="breath-circle"></div>
+    </div>
+    <div id="breath-label">Press Start to begin.</div>
+    <div class="pacer-btns">
+      <button class="btn" id="breath-start" onclick="startBreathing()">Start</button>
+      <button class="btn" id="breath-stop" onclick="stopBreathing()" style="display:none;">Stop</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 5-4-3-2-1
+var groundingSteps = [
+  { count: 5, sense: "see", label: "things you can see" },
+  { count: 4, sense: "feel", label: "things you can feel" },
+  { count: 3, sense: "hear", label: "things you can hear" },
+  { count: 2, sense: "smell", label: "things you can smell" },
+  { count: 1, sense: "taste", label: "thing you can taste" }
+];
+var gStepIdx = 0;
+var gItemIdx = 0;
+var gLog = [];
+
+function groundingUpdatePrompt() {
+  var step = groundingSteps[gStepIdx];
+  var num = gItemIdx + 1;
+  document.getElementById("grounding-prompt").textContent =
+    step.count + " " + step.label + ":";
+  document.getElementById("grounding-counter").textContent =
+    "Entry " + num + " of " + step.count;
+  document.getElementById("grounding-input").value = "";
+  document.getElementById("grounding-input").focus();
+}
+
+function groundingRenderLog() {
+  var el = document.getElementById("grounding-log");
+  el.innerHTML = "";
+  for (var i = 0; i < gLog.length; i++) {
+    var d = document.createElement("div");
+    d.textContent = gLog[i];
+    el.appendChild(d);
+  }
+  el.scrollTop = el.scrollHeight;
+}
+
+function groundingNext() {
+  var input = document.getElementById("grounding-input");
+  var val = input.value.trim();
+  if (!val) {
+    input.style.borderColor = "#a33";
+    return;
+  }
+  input.style.borderColor = "#444";
+  var step = groundingSteps[gStepIdx];
+  gLog.push("[" + step.sense + " " + (gItemIdx + 1) + "] " + val);
+  groundingRenderLog();
+  gItemIdx++;
+  if (gItemIdx >= step.count) {
+    gStepIdx++;
+    gItemIdx = 0;
+  }
+  if (gStepIdx >= groundingSteps.length) {
+    document.getElementById("grounding-prompt").textContent = "Done. Nice work.";
+    document.getElementById("grounding-counter").textContent = "";
+    document.getElementById("grounding-input").style.display = "none";
+    document.getElementById("grounding-next").style.display = "none";
+    document.getElementById("grounding-reset").style.display = "inline-block";
+    return;
+  }
+  groundingUpdatePrompt();
+}
+
+function groundingReset() {
+  gStepIdx = 0;
+  gItemIdx = 0;
+  gLog = [];
+  document.getElementById("grounding-log").innerHTML = "";
+  document.getElementById("grounding-input").style.display = "block";
+  document.getElementById("grounding-next").style.display = "inline-block";
+  document.getElementById("grounding-reset").style.display = "none";
+  groundingUpdatePrompt();
+}
+
+// Allow Enter key to advance
+document.getElementById("grounding-input").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    groundingNext();
+  }
+});
+
+// Init grounding
+groundingUpdatePrompt();
+
+// Brain dump
+function purge() {
+  var ta = document.getElementById("dump-area");
+  ta.value = "";
+  ta.defaultValue = "";
+  var msg = document.getElementById("purge-msg");
+  msg.textContent = "Gone.";
+  setTimeout(function() { msg.textContent = ""; }, 5000);
+}
+
+// Breathing
+var breathTimer = null;
+var breathPhases = [
+  { label: "Breathe in", duration: 4000, size: 130 },
+  { label: "One more sip in", duration: 1000, size: 155 },
+  { label: "Slowly breathe out", duration: 6000, size: 40 }
+];
+var totalRounds = 3;
+
+function setCircle(size, duration) {
+  var c = document.getElementById("breath-circle");
+  c.style.transition = "width " + duration + "ms ease, height " + duration + "ms ease";
+  c.style.width = size + "px";
+  c.style.height = size + "px";
+}
+
+function startBreathing() {
+  document.getElementById("breath-start").style.display = "none";
+  document.getElementById("breath-stop").style.display = "inline-block";
+  runBreathRound(1);
+}
+
+function runBreathRound(round) {
+  if (round > totalRounds) {
+    document.getElementById("breath-label").textContent = "That's it. How do you feel?";
+    document.getElementById("breath-round").textContent = "";
+    setCircle(40, 500);
+    stopBreathing();
+    return;
+  }
+  document.getElementById("breath-round").textContent = "Round " + round + " of " + totalRounds;
+  runBreathPhase(round, 0);
+}
+
+function runBreathPhase(round, phaseIdx) {
+  if (phaseIdx >= breathPhases.length) {
+    runBreathRound(round + 1);
+    return;
+  }
+  var phase = breathPhases[phaseIdx];
+  document.getElementById("breath-label").textContent =
+    phase.label;
+  setCircle(phase.size, phase.duration);
+  breathTimer = setTimeout(function() {
+    runBreathPhase(round, phaseIdx + 1);
+  }, phase.duration);
+}
+
+function stopBreathing() {
+  clearTimeout(breathTimer);
+  breathTimer = null;
+  document.getElementById("breath-start").style.display = "inline-block";
+  document.getElementById("breath-stop").style.display = "none";
+  if (document.getElementById("breath-label").textContent.indexOf("How do you feel") === -1) {
+    document.getElementById("breath-label").textContent = "Press Start to begin.";
+    document.getElementById("breath-round").textContent = "";
+    setCircle(40, 300);
+  }
+}
+</script>
+
+</body>
+</html>
